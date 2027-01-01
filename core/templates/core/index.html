@@ -1,0 +1,225 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ profile.name }} | {{ profile.role }}</title>
+  <meta name="description" content="Portfolio of {{ profile.name }}, {{ profile.role }}." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'style.css' %}?v=4" />
+</head>
+<body>
+{% if not profile %}
+  <p style="padding:80px 5%">Admin panel (<a href="/admin/"><u>/admin/</u></a>) madhe jaun Profile add kara.</p>
+{% else %}
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="glow glow-1" aria-hidden="true"></div>
+  <div class="glow glow-2" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="#home" class="logo">&lt;{{ profile.name.split.0 }}<span>.dev</span> /&gt;</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav id="navLinks">
+      <a href="#home">Home</a><a href="#about">About</a>
+      {% if skill_groups %}<a href="#skills">Skills</a>{% endif %}
+      {% if education %}<a href="#education">Education</a>{% endif %}
+      {% if experience %}<a href="#experience">Experience</a>{% endif %}
+      {% if projects %}<a href="#projects">Projects</a>{% endif %}
+      {% if achievements %}<a href="#achievements">Achievements</a>{% endif %}
+      {% if certificates %}<a href="#certifications">Certificates</a>{% endif %}
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-text">
+        {% if profile.terminal_text %}
+        <div class="code-badge"><span class="status-dot" aria-hidden="true"></span><span>{{ profile.terminal_text }}</span></div>
+        {% endif %}
+        <p class="hello">Hello, I'm</p>
+        <h1>{{ profile.name }}</h1>
+        <h2 class="role">&gt; {{ profile.role }}_</h2>
+        <p class="lead">{{ profile.tagline }}</p>
+        <div class="btn-row">
+          {% if projects %}<a href="#projects" class="btn btn-glow">View Projects</a>{% endif %}
+          {% if profile.resume %}<a href="{{ profile.resume.url }}" download class="btn btn-ghost">Download Resume</a>{% endif %}
+          {% if certificates %}<a href="#certifications" class="btn btn-ghost">Certificates</a>{% endif %}
+          <a href="#contact" class="btn btn-ghost">Contact Me</a>
+          {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+          {% elif user.is_staff %}<a href="{% url 'admin:core_profile_change' profile.pk %}" class="btn btn-ghost" title="Fakt tumhala disto (admin login). Github field madhe link bhara.">GitHub (link add kara)</a>{% endif %}
+          {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn</a>{% endif %}
+        </div>
+      </div>
+      <div class="photo-wrap">
+        <div class="photo glass">
+          {% if profile.photo %}<img id="profilePhoto" src="{{ profile.photo.url }}" alt="{{ profile.name }}" />{% endif %}
+          <span>{{ profile.initials }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2 class="title"><span class="sec-num"></span> About Me</h2>
+      <div class="glass card about">
+        {{ profile.about|linebreaks }}
+        {% if profile.interest_list %}<div class="chips">{% for i in profile.interest_list %}<span>{{ i }}</span>{% endfor %}</div>{% endif %}
+      </div>
+    </section>
+
+    {% if skill_groups %}
+    <section id="skills" class="section">
+      <h2 class="title"><span class="sec-num"></span> Technical Skills</h2>
+      <div class="grid skills">
+        {% for g in skill_groups %}
+        <div class="glass card skill">
+          {% if g.tag %}<span class="card-tag">{{ g.tag }}</span>{% endif %}
+          <h3>{{ g.title }}</h3>
+          <div class="chips">{% for s in g.skill_list %}<span>{{ s }}</span>{% endfor %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if education %}
+    <section id="education" class="section">
+      <h2 class="title"><span class="sec-num"></span> Education</h2>
+      <div class="timeline">
+        {% for e in education %}<div class="glass card item"><h3>{{ e.title }}</h3><p>{{ e.institute }}</p><span class="tag-pill">{{ e.result }}</span></div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if experience %}
+    <section id="experience" class="section">
+      <h2 class="title"><span class="sec-num"></span> Experience</h2>
+      <div class="timeline">
+        {% for x in experience %}<div class="glass card item"><h3>{{ x.title }}</h3><p>{{ x.description }}</p><span class="tag-pill">{{ x.period }}</span></div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if projects %}
+    <section id="projects" class="section">
+      <h2 class="title"><span class="sec-num"></span> Projects</h2>
+      <div class="grid projects">
+        {% for p in projects %}
+        <article class="glass card project">
+          {% if p.tag %}<span class="card-tag">{{ p.tag }}</span>{% endif %}
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.description }}</p>
+          <div class="chips">{% for t in p.tech_list %}<span>{{ t }}</span>{% endfor %}</div>
+          {% if p.github_url %}<a href="{{ p.github_url }}" target="_blank" rel="noopener" class="btn btn-glow">View on GitHub</a>{% endif %}
+          {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener" class="btn btn-ghost">Live Demo</a>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if achievements %}
+    <section id="achievements" class="section">
+      <h2 class="title"><span class="sec-num"></span> Achievements</h2>
+      <div class="grid achieve">
+        {% for a in achievements %}<div class="glass card"><h3>{{ a.title }}</h3><p>{{ a.description }}</p></div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if certificates %}
+    <section id="certifications" class="section">
+      <h2 class="title"><span class="sec-num"></span> Certifications</h2>
+      <div class="grid certs">
+        {% for c in certificates %}
+        <figure class="glass card cert" tabindex="0" role="button" aria-label="View {{ c.title }} larger">
+          <div class="cert-img-wrap">
+            <img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy" />
+            <span class="zoom-hint">Click to view</span>
+          </div>
+          <figcaption><h3>{{ c.title }}</h3><p>{{ c.subtitle }}</p></figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if profile.resume %}
+    <section id="resume" class="section">
+      <div class="glass card resume">
+        <h2 class="title"><span class="sec-num"></span> Resume</h2>
+        <p>Preview or download my resume to see my skills, education, projects, and experience in one page.</p>
+        <div class="btn-row resume-actions">
+          <button type="button" id="previewResumeBtn" class="btn btn-glow">View Resume</button>
+          <a href="{{ profile.resume.url }}" download class="btn btn-ghost">Download Resume</a>
+          {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn Profile</a>{% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="contact" class="section">
+      <h2 class="title"><span class="sec-num"></span> Contact</h2>
+      <div class="grid contact">
+        <div class="glass card">
+          <ul class="links">
+            <li><b>Email</b><div class="link-row"><a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+              <button type="button" class="copy-btn" data-copy="{{ profile.email }}" aria-label="Copy email address">Copy</button></div></li>
+            {% if profile.phone %}
+            <li><b>Phone</b><div class="link-row"><a href="tel:{{ profile.phone|cut:' ' }}">{{ profile.phone }}</a>
+              <button type="button" class="copy-btn" data-copy="{{ profile.phone }}" aria-label="Copy phone number">Copy</button></div></li>
+            {% endif %}
+            {% if profile.linkedin %}<li><b>LinkedIn</b><a href="{{ profile.linkedin }}" target="_blank" rel="noopener">{{ profile.linkedin|cut:"https://www."|cut:"https://" }}</a></li>{% endif %}
+            {% if profile.github %}<li><b>GitHub</b><a href="{{ profile.github }}" target="_blank" rel="noopener">{{ profile.github|cut:"https://www."|cut:"https://" }}</a></li>{% endif %}
+          </ul>
+        </div>
+        <form class="glass card form" method="post" action="{% url 'contact' %}">
+          {% csrf_token %}
+          <label class="field"><span>Your Name</span><input type="text" name="name" placeholder="Enter your name" required maxlength="100" /></label>
+          <label class="field"><span>Your Email</span><input type="email" name="email" placeholder="you@example.com" required /></label>
+          <label class="field"><span>Message</span><textarea name="message" rows="4" placeholder="Write your message here..." required></textarea></label>
+          <button type="submit" class="btn btn-glow">Send Message</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> {{ profile.name }} · Built with Python &amp; Django</footer>
+  <button type="button" class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+
+  {% if profile.resume %}
+  <div class="modal" id="resumeModal" aria-hidden="true" role="dialog" aria-labelledby="resumeModalTitle">
+    <div class="modal-backdrop" id="resumeModalBackdrop"></div>
+    <div class="glass modal-box">
+      <div class="modal-head">
+        <h3 id="resumeModalTitle">{{ profile.name }} — Resume</h3>
+        <div class="modal-actions">
+          <a href="{{ profile.resume.url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Open PDF</a>
+          <a href="{{ profile.resume.url }}" download class="btn btn-glow btn-sm">Download</a>
+          <button type="button" class="modal-close" id="closeResumeModal" aria-label="Close resume preview">&times;</button>
+        </div>
+      </div>
+      <iframe class="resume-frame" src="{{ profile.resume.url }}" title="{{ profile.name }} Resume"></iframe>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="modal" id="certModal" aria-hidden="true" role="dialog" aria-labelledby="certModalTitle">
+    <div class="modal-backdrop" id="certModalBackdrop"></div>
+    <div class="glass modal-box modal-box-cert">
+      <div class="modal-head">
+        <h3 id="certModalTitle">Certificate Preview</h3>
+        <div class="modal-actions"><button type="button" class="modal-close" id="closeCertModal" aria-label="Close certificate preview">&times;</button></div>
+      </div>
+      <div class="cert-modal-body"><img id="certModalImg" src="" alt="" /><p id="certModalCaption"></p></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status">{% for m in messages %}{{ m }}{% endfor %}</div>
+  <script src="{% static 'script.js' %}?v=4"></script>
+{% endif %}
+</body>
+</html>
