@@ -8,13 +8,13 @@ def split_csv(text):
 class Profile(models.Model):
     """Fakt ek row. Home, About ani Contact section yavarun yete."""
     name = models.CharField(max_length=100)
-    role = models.CharField(max_length=100, help_text="e.g. Python Full Stack Developer")
-    tagline = models.CharField(max_length=250, help_text="Home page var dakhavleli line")
-    terminal_text = models.CharField(max_length=100, blank=True, help_text="Hero badge, e.g. ~/omkar-shewale · python_fullstack.py")
-    about = models.TextField(help_text="Navin paragraph sathi ek blank line sod")
-    interests = models.CharField(max_length=250, blank=True, help_text="Comma lavun lihaa")
+    role = models.CharField(max_length=100)
+    tagline = models.CharField(max_length=250)
+    terminal_text = models.CharField(max_length=100, blank=True)
+    about = models.TextField()
+    interests = models.CharField(max_length=250, blank=True)
     photo = models.ImageField(upload_to="profile/", blank=True)
-    resume = models.FileField(upload_to="resume/", blank=True, help_text="PDF upload kara")
+    resume = models.FileField(upload_to="resume/", blank=True)
     email = models.EmailField()
     phone = models.CharField(max_length=20, blank=True)
     linkedin = models.URLField(blank=True)
@@ -33,9 +33,9 @@ class Profile(models.Model):
 
 
 class SkillGroup(models.Model):
-    tag = models.CharField(max_length=40, blank=True, help_text="Lahan label, e.g. 01 / UI")
-    title = models.CharField(max_length=60, help_text="e.g. Frontend")
-    skills = models.CharField(max_length=300, help_text="Comma lavun: HTML, CSS, JavaScript")
+    tag = models.CharField(max_length=40, blank=True)
+    title = models.CharField(max_length=60)
+    skills = models.CharField(max_length=300)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -52,7 +52,7 @@ class SkillGroup(models.Model):
 class Education(models.Model):
     title = models.CharField(max_length=120)
     institute = models.CharField(max_length=200)
-    result = models.CharField(max_length=60, help_text="e.g. 74.67% or Pursuing")
+    result = models.CharField(max_length=60)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -66,7 +66,7 @@ class Education(models.Model):
 class Experience(models.Model):
     title = models.CharField(max_length=120)
     description = models.TextField()
-    period = models.CharField(max_length=80, help_text="e.g. December 2025 – January 2026")
+    period = models.CharField(max_length=80)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -77,10 +77,10 @@ class Experience(models.Model):
 
 
 class Project(models.Model):
-    tag = models.CharField(max_length=60, blank=True, help_text="Lahan label, e.g. Full Stack · Django")
+    tag = models.CharField(max_length=60, blank=True)
     title = models.CharField(max_length=150)
     description = models.TextField()
-    tech = models.CharField(max_length=250, help_text="Comma lavun: Python, Django")
+    tech = models.CharField(max_length=250)
     github_url = models.URLField(blank=True)
     live_url = models.URLField(blank=True)
     order = models.PositiveIntegerField(default=0)
@@ -110,7 +110,7 @@ class Achievement(models.Model):
 
 class Certificate(models.Model):
     title = models.CharField(max_length=200)
-    subtitle = models.CharField(max_length=300, help_text="Issuer ani date")
+    subtitle = models.CharField(max_length=300)
     image = models.ImageField(upload_to="certificates/")
     order = models.PositiveIntegerField(default=0)
 
